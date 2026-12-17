@@ -1,0 +1,28 @@
+# youtube-auto-upload-mcp
+YouTube Auto Upload MCP Server
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+youtube = build("youtube", "v3", credentials=credentials)
+
+request = youtube.videos().insert(
+    part="snippet,status",
+    body={
+        "snippet": {
+            "title": "My YouTube Video",
+            "description": "Uploaded automatically",
+            "categoryId": "24"
+        },
+        "status": {
+            "privacyStatus": "public"
+        }
+    },
+    media_body=MediaFileUpload(
+        "video.mp4",
+        chunksize=-1,
+        resumable=True
+    )
+)
+
+response = request.execute()
+print("Video uploaded:", response["id"])
